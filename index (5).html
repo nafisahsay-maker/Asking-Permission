@@ -1,0 +1,564 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Asking for Permission</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@1,600;1,700&display=swap">
+<style>
+/* Layout: satu kolom lebar 980px, tab di atas, kartu krem dengan bayangan offset pink/biru seperti materi ajar */
+:root{
+  --bg:#eaf0f4;
+  --paper:#fffbe8;
+  --maroon:#7a1424;
+  --maroon-deep:#5a0e1a;
+  --blue:#d1e8ef;
+  --pink:#f8d7e6;
+  --mint:#e1f2ef;
+  --ink:#33243a;
+  --muted:#5c5573;
+  --good:#1f6f4a;
+  --bad:#a3243a;
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 1px 1px,rgba(122,20,36,.10) 1px,transparent 1.5px),
+    linear-gradient(120deg,#f3e9f0 0%,#eaf0f4 45%,#cfe5ee 100%);
+  background-size:22px 22px,100% 100%;
+  background-attachment:fixed;
+  color:var(--ink);
+  font:15px/1.55 var(--font-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px 56px;
+  min-height:100%;
+}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font:italic 700 34px/1.1 var(--font-display);color:var(--maroon);margin:0;text-wrap:balance}
+h2{font:700 17px/1.3 var(--font-body);color:var(--maroon);margin:0 0 10px}
+p{margin:0}
+.sub{color:var(--muted);margin-top:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--maroon);outline-offset:2px}
+
+.scale{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--maroon);font-weight:700}
+.scale i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--pink),var(--maroon))}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{border:2px solid var(--maroon);background:var(--paper);color:var(--maroon);padding:7px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.tab[aria-selected="true"]{background:var(--maroon);color:var(--paper)}
+
+.card{background:var(--paper);border:2px solid var(--maroon);border-radius:6px;padding:16px 18px;box-shadow:6px 6px 0 var(--pink);min-width:0}
+.card.blue-s{box-shadow:6px 6px 0 var(--blue)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}}
+
+.expr{text-align:left;width:100%;border-left-width:8px;display:flex;flex-direction:column;gap:6px}
+.expr:nth-child(even){box-shadow:6px 6px 0 var(--blue)}
+.expr b{font-size:16px;color:var(--maroon)}
+.expr .ex{font-size:14px}
+.dots{display:flex;gap:4px;margin-top:2px}
+.dots span{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--maroon)}
+.dots span.on{background:var(--maroon)}
+.expr .more{display:none;border-top:1px dashed var(--maroon);padding-top:8px;margin-top:4px;color:var(--muted);font-size:13.5px}
+.expr[aria-expanded="true"] .more{display:block}
+.hint{font-size:12px;color:var(--muted)}
+
+.panel-blue{background:var(--blue);border:2px solid var(--maroon);border-radius:6px;padding:16px 18px}
+.panel-pink{background:var(--pink);border:2px solid var(--maroon);border-radius:6px;padding:16px 18px}
+.line{display:block;width:100%;text-align:left;background:transparent;border:0;padding:3px 0;font-size:15px;border-radius:4px}
+.line:hover{background:rgba(255,255,255,.55)}
+.line::after{content:"  ▸ dengarkan";font-size:11px;color:var(--maroon);opacity:0;transition:opacity .15s}
+.line:hover::after,.line:focus-visible::after{opacity:1}
+
+.tip{background:var(--mint);border-radius:6px;padding:12px 14px;font-size:14px}
+.btn{border:2px solid var(--maroon);background:var(--maroon);color:var(--paper);padding:8px 16px;border-radius:6px;font-weight:700;font-size:14px}
+.btn.ghost{background:var(--paper);color:var(--maroon)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--maroon);font-weight:700}
+
+.big{font:italic 600 26px/1.3 var(--font-display);color:var(--maroon-deep);text-wrap:balance}
+.bar{height:8px;border-radius:4px;background:#fff;border:1.5px solid var(--maroon);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--maroon);width:0;transition:width .25s}
+
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:#fff;border:2px solid var(--maroon);border-radius:6px;padding:10px 14px;font-size:15px}
+.opt:hover:not(:disabled){background:var(--pink)}
+.opt.good{background:#d6efe2;border-color:var(--good)}
+.opt.bad{background:#f9dce1;border-color:var(--bad)}
+.opt.dim{opacity:.6}
+.fb{border-radius:6px;padding:10px 14px;font-size:14px}
+.fb.good{background:#d6efe2;color:#134d32}
+.fb.bad{background:#f9dce1;color:#7c1a2b}
+
+.chat{display:flex;flex-direction:column;gap:8px;background:var(--mint);border-radius:6px;padding:14px}
+.msg{max-width:88%;padding:8px 12px;border-radius:10px;background:#fff;border:1.5px solid var(--maroon);font-size:14.5px}
+.msg.b{align-self:flex-end;background:var(--pink)}
+.msg small{display:block;font-weight:700;color:var(--maroon);font-size:11px;letter-spacing:.08em}
+
+.slots{display:flex;flex-direction:column;gap:8px;counter-reset:s}
+.slot{counter-increment:s;display:flex;gap:10px;align-items:center;min-height:42px;border:2px dashed var(--maroon);border-radius:6px;padding:6px 10px;background:rgba(255,255,255,.6)}
+.slot::before{content:counter(s);font-weight:700;color:var(--maroon);width:18px}
+.chip{border:2px solid var(--maroon);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
+.chip:hover{background:var(--pink)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+
+textarea{width:100%;min-height:170px;border:2px solid var(--maroon);border-radius:6px;padding:12px;font:inherit;background:#fff;color:var(--ink);resize:vertical}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.ck{font-size:13px;border:1.5px solid var(--maroon);border-radius:999px;padding:3px 12px;background:#fff;color:var(--muted)}
+.ck.on{background:var(--maroon);color:var(--paper)}
+
+.mic{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding:12px 14px;border-radius:6px;background:var(--mint)}
+.mic .live{min-height:22px;font-size:14px;color:var(--muted)}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.w{padding:2px 10px;border-radius:999px;border:1.5px solid;font-size:14px}
+.w.ok{background:#d6efe2;border-color:var(--good);color:#134d32}
+.w.no{background:#f9dce1;border-color:var(--bad);color:#7c1a2b}
+.btn.rec{background:var(--bad);border-color:var(--bad);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.65}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--maroon-deep);color:var(--paper);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+.toast.show{opacity:1}
+[data-panel]{display:none;flex-direction:column;gap:18px}
+[data-panel].active{display:flex}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Asking for Permission</h1>
+    <p class="sub">The further down the list, the more formal the expression sounds. Latihan speaking: dengarkan, ucapkan keras-keras, lalu uji dirimu.</p>
+    <div class="scale"><span>informal</span><i></i><span>formal</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Mode latihan">
+    <button class="tab" role="tab" data-tab="learn" aria-selected="true">Belajar</button>
+    <button class="tab" role="tab" data-tab="drill" aria-selected="false">Drill Ucapan</button>
+    <button class="tab" role="tab" data-tab="role" aria-selected="false">Role-play</button>
+    <button class="tab" role="tab" data-tab="quiz" aria-selected="false">Kuis</button>
+    <button class="tab" role="tab" data-tab="order" aria-selected="false">Urutkan</button>
+  </nav>
+
+  <main>
+    <section data-panel="learn" class="active"></section>
+    <section data-panel="drill"></section>
+    <section data-panel="role"></section>
+    <section data-panel="quiz"></section>
+    <section data-panel="order"></section>
+  </main>
+
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var EXPR=[
+  {p:'Can I …?',ex:'Can I go out, please?',note:'Paling santai. Cocok untuk teman dekat atau keluarga.'},
+  {p:'May I …?',ex:'May I open the window, please?',note:'Sopan dan umum dipakai di kelas atau tempat umum.'},
+  {p:'Do you mind if I …?',ex:'Do you mind if I smoke?',note:'Sopan. Setelah "if I" pakai bentuk sekarang (present).'},
+  {p:'Would you mind if I …?',ex:'Would you mind if I stayed a little longer?',note:'Lebih formal. Setelah "if I" pakai bentuk lampau (past).'},
+  {p:'Is it okay if I …?',ex:'Is it okay if I sit here?',note:'Santai tapi tetap sopan. Pakai bentuk sekarang.'},
+  {p:'Would it be all right if I …?',ex:'Would it be all right if I borrowed your mobile phone?',note:'Paling formal. Setelah "if I" pakai bentuk lampau.'}
+];
+var GIVE=['Yes, please do.','Sure, go ahead.','Sure. / No problem.','Please feel free.'];
+var REFUSE=["No, please don't.","I'm sorry, but that's not possible.","I'm afraid, but you can't."];
+var GIVE_SAY=['Yes, please do.','Sure, go ahead.','Sure. No problem.','Please feel free.'];
+var PRE=['Can I','May I','Do you mind if I','Would you mind if I','Is it okay if I','Would it be all right if I'];
+
+function $(s,r){return (r||document).querySelector(s)}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+var toastT;
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2200)}
+function say(text,rate,queue){
+  try{
+    var s=window.speechSynthesis;if(!s)throw new Error('none');
+    if(!queue)s.cancel();
+    var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=rate||0.95;s.speak(u);
+  }catch(e){toast('Suara tidak tersedia di perangkat ini. Baca dan ucapkan sendiri ya.')}
+}
+function dots(n){var d=el('div','dots');for(var i=0;i<6;i++){d.appendChild(el('span',i<=n?'on':''))}d.setAttribute('aria-label','Tingkat formalitas '+(n+1)+' dari 6');return d}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+/* ---------- Tabs ---------- */
+var built={};
+function show(name){
+  document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-selected',t.dataset.tab===name?'true':'false')});
+  document.querySelectorAll('[data-panel]').forEach(function(p){p.classList.toggle('active',p.dataset.panel===name)});
+  if(!built[name]){built[name]=true;({learn:buildLearn,drill:buildDrill,role:buildRole,quiz:buildQuiz,order:buildOrder})[name]()}
+}
+document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){show(t.dataset.tab)})});
+
+/* ---------- Belajar ---------- */
+function buildLearn(){
+  var P=$('[data-panel="learn"]');
+  P.appendChild(el('p','hint','Ketuk kartu untuk melihat catatan. Ketuk ▸ Dengarkan untuk mendengar contoh kalimatnya.'));
+  var g=el('div','grid3');
+  EXPR.forEach(function(x,i){
+    var wrap=el('div');
+    var c=el('button','card expr');c.type='button';c.setAttribute('aria-expanded','false');
+    c.appendChild(el('b',null,x.p));
+    c.appendChild(el('span','ex',x.ex));
+    c.appendChild(dots(i));
+    c.appendChild(el('div','more',x.note));
+    c.addEventListener('click',function(){
+      var o=c.getAttribute('aria-expanded')==='true';c.setAttribute('aria-expanded',o?'false':'true');
+      if(!o)say(x.ex);
+    });
+    wrap.appendChild(c);g.appendChild(wrap);
+  });
+  P.appendChild(g);
+  var two=el('div','grid2');
+  var a=el('div','panel-blue');a.appendChild(el('h2',null,'Giving permission'));
+  GIVE.forEach(function(t,i){var b=el('button','line',t);b.type='button';b.addEventListener('click',function(){say(GIVE_SAY[i])});a.appendChild(b)});
+  var r=el('div','panel-pink');r.appendChild(el('h2',null,'Refusing permission'));
+  REFUSE.forEach(function(t){var b=el('button','line',t);b.type='button';b.addEventListener('click',function(){say(t)});r.appendChild(b)});
+  two.appendChild(a);two.appendChild(r);P.appendChild(two);
+  P.appendChild(el('div','tip','Catatan: pada pertanyaan "Do you mind if I …?" dan "Would you mind if I …?", jawaban "No, I don\'t mind" berarti boleh. Di materi ini, "Yes, please do" dan "Sure" juga dipakai sebagai tanda setuju.'));
+}
+
+/* ---------- Drill ---------- */
+function toks(s){return s.replace(/[‘’]/g,"'").split(/\s+/).filter(Boolean)}
+function nw(w){return w.toLowerCase().replace(/[^a-z']/g,'')}
+function compare(target,heard){
+  var h=toks(heard).map(nw).filter(Boolean),used={};
+  var res=toks(target).map(function(raw){
+    var w=nw(raw);if(!w)return null;
+    var j=-1;for(var k=0;k<h.length;k++){if(!used[k]&&h[k]===w){j=k;break}}
+    if(j>-1)used[j]=1;
+    return {w:raw.replace(/[.,!?]+$/,''),ok:j>-1};
+  }).filter(Boolean);
+  var hits=res.filter(function(r){return r.ok}).length;
+  return {res:res,pct:res.length?Math.round(hits/res.length*100):0};
+}
+
+function makeWebDict(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  var cbP=function(){},cbF=function(){},cbS=function(){},rec=null,why='stopped';
+  return {
+    onPartial:function(f){cbP=f},onFinal:function(f){cbF=f},onState:function(f){cbS=f},
+    start:function(){
+      return new Promise(function(res){
+        try{
+          why='stopped';rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=true;
+          rec.onstart=function(){cbS({state:'listening'})};
+          rec.onresult=function(e){
+            var interim='';
+            for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)cbF({text:r[0].transcript+' '});else interim+=r[0].transcript}
+            cbP({text:interim});
+          };
+          rec.onerror=function(e){
+            if(e.error==='not-allowed'||e.error==='service-not-allowed')why='not_granted';
+            else if(e.error==='network')why='upstream_error';
+            else if(e.error!=='no-speech'&&e.error!=='aborted')why='unavailable';
+          };
+          rec.onend=function(){cbS({state:'idle',reason:why})};
+          cbS({state:'starting'});rec.start();
+        }catch(err){cbS({state:'idle',reason:'unavailable'})}
+        res();
+      });
+    },
+    stop:function(){try{cbS({state:'finishing'});rec&&rec.stop()}catch(e){}return Promise.resolve()}
+  };
+}
+function buildDrill(){
+  var P=$('[data-panel="drill"]');
+  var items=EXPR.map(function(x){return {t:x.ex,k:'Bertanya'}})
+    .concat(GIVE.map(function(t,i){return {t:GIVE_SAY[i],k:'Memberi izin',show:t}}))
+    .concat(REFUSE.map(function(t){return {t:t,k:'Menolak'}}));
+  var idx=0,done={},dict=null,mstate='idle',heard='',partial='',result=null,msg='',live=null;
+  var recOn=false,recObj=null,recUrl='',recChunks=[];
+  function toggleRec(){
+    if(recOn){try{recObj.stop()}catch(e){}return}
+    if(!navigator.mediaDevices||!window.MediaRecorder){msg='Perekaman tidak didukung di browser ini.';draw();return}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      recChunks=[];recObj=new MediaRecorder(st);
+      recObj.ondataavailable=function(e){if(e.data&&e.data.size)recChunks.push(e.data)};
+      recObj.onstop=function(){
+        st.getTracks().forEach(function(t){t.stop()});recOn=false;
+        if(recUrl)URL.revokeObjectURL(recUrl);
+        recUrl=URL.createObjectURL(new Blob(recChunks,{type:recObj.mimeType||'audio/webm'}));draw();
+      };
+      recObj.start();recOn=true;msg='';draw();
+    }).catch(function(){msg='Izin mikrofon ditolak. Aktifkan izin mikrofon untuk halaman ini di pengaturan browser, lalu coba lagi.';draw()});
+  }
+  var card=el('div','card blue-s');
+  P.appendChild(card);
+  P.appendChild(el('p','hint','Dengarkan contohnya, tekan Mulai bicara, lalu ucapkan kalimatnya. Kata-kata yang terdengar dicocokkan dengan kalimat target.'));
+  function reasonMsg(r){
+    if(r==='not_granted')return 'Izin mikrofon ditolak. Aktifkan izin mikrofon untuk halaman ini di pengaturan browser, lalu coba lagi.';
+    if(r==='unavailable')return 'Pengenalan suara tidak tersedia di browser ini. Coba Chrome, Edge, atau Safari.';
+    if(r==='rate_limited')return 'Mikrofon sedang dipakai. Coba lagi sebentar lagi.';
+    if(r==='upstream_error')return 'Mikrofon atau layanan suara bermasalah. Coba lagi.';
+    return '';
+  }
+  function finalize(reason){
+    var it=items[idx];
+    if(heard.trim()){
+      result=compare(it.t,heard);msg='';
+      if(result.pct>=80){done[idx]=1;if(Object.keys(done).length===items.length)toast('Semua kalimat selesai. Lanjut ke Role-play!')}
+    }else{
+      result=null;
+      msg=reasonMsg(reason)||'Tidak ada suara yang terdengar. Coba lagi dan bicara lebih dekat ke mikrofon.';
+    }
+    draw();
+  }
+  function draw(){
+    card.textContent='';live=null;
+    var it=items[idx];
+    var busy=mstate!=='idle';
+    var top=el('div','row');top.style.justifyContent='space-between';
+    top.appendChild(el('span','label',it.k));
+    top.appendChild(el('span','hint',(idx+1)+' / '+items.length+(done[idx]?' · selesai ✓':'')));
+    card.appendChild(top);
+    var big=el('p','big',it.show||it.t);big.style.margin='14px 0';card.appendChild(big);
+    var r=el('div','row');
+    var b1=el('button','btn ghost','▸ Dengarkan');b1.type='button';b1.disabled=busy;b1.onclick=function(){say(it.t,0.95)};
+    var b2=el('button','btn ghost','▸ Pelan');b2.type='button';b2.disabled=busy;b2.onclick=function(){say(it.t,0.6)};
+    r.appendChild(b1);r.appendChild(b2);card.appendChild(r);
+
+    if(dict){
+      var m=el('div','mic');
+      var mr=el('div','row');
+      var label=mstate==='idle'?'● Mulai bicara':(mstate==='listening'?'■ Selesai':'Memproses…');
+      var mb=el('button','btn'+(mstate==='listening'?' rec':''),label);
+      mb.type='button';mb.disabled=(mstate==='starting'||mstate==='finishing');
+      mb.onclick=function(){
+        if(mstate==='idle'){
+          heard='';partial='';result=null;msg='';
+          dict.start({language:'en'}).catch(function(e){
+            if(e&&(e.code==='no_gesture'||e.code==='invalid_argument')){msg='Tombol bicara gagal dimulai. Tekan sekali lagi.';draw()}
+          });
+        }else{dict.stop().catch(function(){})}
+      };
+      mr.appendChild(mb);m.appendChild(mr);
+      live=el('div','live');
+      if(busy)live.textContent=mstate==='listening'?('Mendengarkan… '+(heard+(partial?' '+partial:'')).trim()):'';
+      m.appendChild(live);
+      if(result){
+        var w=el('div','words');
+        result.res.forEach(function(x){w.appendChild(el('span','w '+(x.ok?'ok':'no'),x.w))});
+        m.appendChild(w);
+        m.appendChild(el('p',null,'Kecocokan: '+result.pct+'%. '+(result.pct>=80?'Bagus, ucapanmu terbaca jelas.':'Kata berwarna merah belum terdengar. Dengarkan lagi lalu coba ulangi.')));
+        var hd=el('p','hint','Yang kudengar: "'+heard.trim()+'"');m.appendChild(hd);
+      }
+      if(msg)m.appendChild(el('p',null,msg));
+      card.appendChild(m);
+    }else{
+      var fb=el('div','mic');
+      fb.appendChild(el('p','hint','Browser ini belum bisa mengenali ucapan otomatis (misalnya Firefox). Pakai cara rekam: rekam suaramu, putar ulang, bandingkan dengan contoh, lalu tandai sendiri.'));
+      var rw=el('div','row');rw.style.marginTop='10px';
+      var rb=el('button','btn'+(recOn?' rec':''),recOn?'■ Selesai rekam':'● Rekam suaraku');rb.type='button';rb.onclick=toggleRec;
+      rw.appendChild(rb);fb.appendChild(rw);
+      if(recUrl){var au=document.createElement('audio');au.controls=true;au.src=recUrl;au.style.cssText='width:100%;margin-top:10px';fb.appendChild(au)}
+      if(msg){var mp=el('p',null,msg);mp.style.marginTop='8px';fb.appendChild(mp)}
+      var mk=el('button','btn ghost',done[idx]?'Sudah diucapkan ✓':'Sudah kuucapkan 3×');mk.type='button';mk.style.marginTop='10px';
+      mk.onclick=function(){done[idx]=1;draw();if(Object.keys(done).length===items.length)toast('Semua kalimat selesai. Lanjut ke Role-play!')};
+      fb.appendChild(mk);card.appendChild(fb);
+    }
+
+    var nav=el('div','row');nav.style.marginTop='14px';
+    var pv=el('button','btn ghost','← Sebelumnya');pv.type='button';pv.disabled=idx===0||busy||recOn;
+    pv.onclick=function(){idx--;recUrl='';result=null;heard='';msg='';draw()};
+    var nx=el('button','btn','Berikutnya →');nx.type='button';nx.disabled=idx===items.length-1||busy||recOn;
+    nx.onclick=function(){idx++;recUrl='';result=null;heard='';msg='';draw()};
+    nav.appendChild(pv);nav.appendChild(nx);card.appendChild(nav);
+    var bar=el('div','bar');var fill=el('i');bar.appendChild(fill);
+    fill.style.width=(Object.keys(done).length/items.length*100)+'%';
+    var pw=el('div');pw.style.marginTop='14px';pw.appendChild(bar);card.appendChild(pw);
+  }
+  function wire(d){
+    d.onPartial(function(e){partial=e.text||'';if(live&&mstate==='listening')live.textContent='Mendengarkan… '+(heard+(partial?' '+partial:'')).trim()});
+    d.onFinal(function(e){heard+=e.text;partial='';if(live&&mstate==='listening')live.textContent='Mendengarkan… '+heard.trim()});
+    d.onState(function(e){var prev=mstate;mstate=e.state;if(e.state==='idle'){if(prev!=='idle')finalize(e.reason)}else draw()});
+  }
+  dict=makeWebDict();if(dict)wire(dict);
+  draw();
+  try{
+    if(window.claude&&window.claude.use){
+      window.claude.use('dictation').then(function(d){
+        if(!d||mstate!=='idle')return;
+        dict=d;wire(d);draw();
+      }).catch(function(){});
+    }
+  }catch(err){}
+}
+
+/* ---------- Role-play ---------- */
+var SC=[
+  {s:'Kafe sedang penuh. Ada satu kursi kosong di meja orang yang tidak kamu kenal.',v:'sit here',p:'sat here',good:[1,3,4,5],why:'Dengan orang asing, pakai bentuk yang sopan. "Can I" terlalu santai.'},
+  {s:'Sahabatmu punya album foto dan kamu ingin melihatnya.',v:'look at your photo album',p:'looked at your photo album',good:[0,2,4],why:'Dengan sahabat, bentuk santai sudah cukup. Bentuk yang sangat formal akan terdengar kaku.'},
+  {s:'Kamu ingin meminjam ponsel gurumu untuk menelepon orang tua.',v:'borrow your mobile phone',p:'borrowed your mobile phone',good:[1,3,5],why:'Kepada guru, pakai ekspresi yang formal dan hormat.'},
+  {s:'Ruang kelas pengap. Kamu ingin membuka jendela dan temanmu duduk di dekatnya.',v:'open the window',p:'opened the window',good:[0,1,2,4],why:'Dengan teman sekelas, bentuk santai atau sopan sama-sama cocok.'},
+  {s:'Kamu menginap di rumah temanmu dan ingin tinggal sedikit lebih lama.',v:'stay a little longer',p:'stayed a little longer',good:[2,3,4,5],why:'Kamu menumpang di rumah orang, jadi nada yang lebih sopan terasa pas.'},
+  {s:'Atasanmu baru selesai rapat dan kamu perlu pulang lebih awal.',v:'leave early today',p:'left early today',good:[1,3,5],why:'Kepada atasan, pilih bentuk yang formal.'}
+];
+function build(level,sc){
+  var past=(level===3||level===5);
+  return PRE[level]+' '+(past?sc.p:sc.v)+(level<2?', please':'')+'?';
+}
+function buildRole(){
+  var P=$('[data-panel="role"]');
+  var order=shuffle(SC),i=0,score=0;
+  var box=el('div','card');P.appendChild(box);
+  function draw(){
+    box.textContent='';
+    if(i>=order.length){
+      box.appendChild(el('h2',null,'Role-play selesai'));
+      box.appendChild(el('p','big','Pilihan tepat: '+score+' dari '+order.length));
+      var again=el('button','btn','Main lagi');again.type='button';again.style.marginTop='14px';
+      again.onclick=function(){order=shuffle(SC);i=0;score=0;draw()};
+      box.appendChild(again);return;
+    }
+    var sc=order[i];
+    var h=el('div','row');h.style.justifyContent='space-between';
+    h.appendChild(el('span','label','Situasi '+(i+1)+' dari '+order.length));
+    box.appendChild(h);
+    box.appendChild(el('p',null,sc.s)).style.margin='8px 0 4px';
+    box.appendChild(el('p','hint','Kamu (A) ingin: '+sc.v+'. Pilih kalimat yang paling cocok.'));
+    var o=el('div','opts');o.style.marginTop='12px';
+    var after=el('div');after.style.marginTop='14px';
+    for(var k=0;k<6;k++)(function(k){
+      var b=el('button','opt',build(k,sc));b.type='button';
+      b.onclick=function(){
+        var ok=sc.good.indexOf(k)>-1;if(ok)score++;
+        o.querySelectorAll('button').forEach(function(x){x.disabled=true;x.classList.add('dim')});
+        b.classList.remove('dim');b.classList.add(ok?'good':'bad');
+        var sentence=build(k,sc);say(sentence);
+        var reply=Math.random()<0.6?pick(GIVE_SAY):pick(REFUSE);
+        var chat=el('div','chat');
+        var m1=el('div','msg');m1.appendChild(el('small',null,'A (kamu)'));m1.appendChild(document.createTextNode(sentence));
+        var m2=el('div','msg b');m2.appendChild(el('small',null,'B'));m2.appendChild(document.createTextNode(reply));
+        chat.appendChild(m1);chat.appendChild(m2);
+        var fb=el('div','fb '+(ok?'good':'bad'),(ok?'Tepat. ':'Kurang pas. ')+sc.why);fb.style.marginBottom='12px';
+        var r=el('div','row');
+        var l=el('button','btn ghost','▸ Dengarkan dialog');l.type='button';
+        l.onclick=function(){say(sentence,0.95);say(reply,0.95,true)};
+        var n=el('button','btn',i<order.length-1?'Situasi berikutnya →':'Lihat hasil');n.type='button';
+        n.onclick=function(){i++;draw()};
+        r.appendChild(l);r.appendChild(n);
+        after.appendChild(fb);after.appendChild(chat);
+        var t=el('p','hint','Sekarang ucapkan kedua baris itu keras-keras, kamu sebagai A lalu sebagai B.');t.style.margin='10px 0';
+        after.appendChild(t);after.appendChild(r);
+        setTimeout(function(){say(reply,0.95,true)},0);
+      };
+      o.appendChild(b);
+    })(k);
+    box.appendChild(o);box.appendChild(after);
+  }
+  draw();
+}
+
+/* ---------- Kuis ---------- */
+var QS=[
+  {q:'Is "Sure, go ahead." giving or refusing permission?',o:['Giving permission','Refusing permission'],a:0,n:'"Sure, go ahead" berarti silakan.'},
+  {q:'Is "I\'m afraid, but you can\'t." giving or refusing permission?',o:['Giving permission','Refusing permission'],a:1,n:'"You can\'t" berarti tidak boleh.'},
+  {q:'Is "Please feel free." giving or refusing permission?',o:['Giving permission','Refusing permission'],a:0,n:'"Feel free" berarti silakan, jangan sungkan.'},
+  {q:'Is "I\'m sorry, but that\'s not possible." giving or refusing permission?',o:['Giving permission','Refusing permission'],a:1,n:'Ini penolakan yang sopan.'},
+  {q:'Which one is the most formal?',o:['Can I borrow your pen?','May I borrow your pen?','Would it be all right if I borrowed your pen?'],a:2,n:'"Would it be all right if I …?" ada paling bawah di daftar, yaitu paling formal.'},
+  {q:'Which one is the most informal?',o:['Would you mind if I used your pen?','Can I use your pen?','May I use your pen?'],a:1,n:'"Can I …?" ada paling atas di daftar, yaitu paling santai.'},
+  {q:'You ask your headmaster if you can leave class early. Which is best?',o:['Can I go out?','Would it be all right if I left early?','Is it okay if I go?'],a:1,n:'Kepada kepala sekolah, pilih ekspresi yang formal.'},
+  {q:'Complete it: "Would you mind if I ___ here?"',o:['sit','sat','sitting'],a:1,n:'Setelah "Would you mind if I", pakai bentuk lampau: sat.'},
+  {q:'A: "Is it okay if I sit here?"  Which reply refuses permission?',o:['Sure, go ahead.','I\'m afraid, but you can\'t.','No problem.'],a:1,n:'Dua lainnya memberi izin.'},
+  {q:'Which expression fits a talk with your close friend?',o:['Would it be all right if I borrowed your pen?','Can I borrow your pen?','Would you mind if I borrowed your pen?'],a:1,n:'Dengan teman dekat, bentuk santai terdengar wajar.'}
+];
+function buildQuiz(){
+  var P=$('[data-panel="quiz"]');
+  var box=el('div','card blue-s');P.appendChild(box);
+  var qs,i,score;
+  function start(){qs=shuffle(QS);i=0;score=0;draw()}
+  function draw(){
+    box.textContent='';
+    if(i>=qs.length){
+      var best=parseInt(store('afp-best')||'0',10);
+      if(score>best){best=score;store('afp-best',String(best))}
+      box.appendChild(el('h2',null,'Hasil kuis'));
+      box.appendChild(el('p','big',score+' / '+qs.length));
+      box.appendChild(el('p','hint','Skor terbaikmu di perangkat ini: '+best+' / '+qs.length));
+      var msg=score>=9?'Luar biasa. Kamu siap bicara dengan sopan.':score>=6?'Bagus. Ulangi bagian yang masih meleset di tab Belajar.':'Coba lagi setelah mengulang tab Belajar dan Drill Ucapan.';
+      var m=el('p',null,msg);m.style.margin='10px 0 14px';box.appendChild(m);
+      var b=el('button','btn','Ulangi kuis');b.type='button';b.onclick=start;box.appendChild(b);
+      return;
+    }
+    var it=qs[i];
+    var h=el('div','row');h.style.justifyContent='space-between';
+    h.appendChild(el('span','label','Pertanyaan '+(i+1)+' dari '+qs.length));
+    h.appendChild(el('span','hint','Skor: '+score));box.appendChild(h);
+    var q=el('p','big',it.q);q.style.margin='12px 0 14px';box.appendChild(q);
+    var ans=it.o[it.a];
+    var opts=el('div','opts');
+    var fbBox=el('div');fbBox.style.marginTop='14px';
+    shuffle(it.o).forEach(function(t){
+      var b=el('button','opt',t);b.type='button';
+      b.onclick=function(){
+        var ok=(t===ans);if(ok)score++;
+        opts.querySelectorAll('button').forEach(function(x){x.disabled=true;if(x.textContent===ans)x.classList.add('good');else x.classList.add('dim')});
+        if(!ok)b.classList.add('bad');
+        fbBox.appendChild(el('div','fb '+(ok?'good':'bad'),(ok?'Benar. ':'Belum tepat. ')+it.n));
+        var n=el('button','btn',i<qs.length-1?'Berikutnya →':'Lihat hasil');n.type='button';n.style.marginTop='12px';
+        n.onclick=function(){i++;draw()};fbBox.appendChild(n);
+      };
+      opts.appendChild(b);
+    });
+    box.appendChild(opts);box.appendChild(fbBox);
+  }
+  start();
+}
+
+/* ---------- Urutkan ---------- */
+function buildOrder(){
+  var P=$('[data-panel="order"]');
+  var box=el('div','card');P.appendChild(box);
+  var placed,pool;
+  function reset(){placed=[];pool=shuffle(EXPR.map(function(_,i){return i}));draw()}
+  function draw(checked){
+    box.textContent='';
+    box.appendChild(el('h2',null,'Urutkan dari paling santai ke paling formal'));
+    box.appendChild(el('p','hint','Ketuk ekspresi di bawah untuk menaruhnya ke urutan. Ketuk ekspresi di urutan untuk mengembalikannya.'));
+    var slots=el('div','slots');slots.style.margin='14px 0';
+    for(var s=0;s<6;s++){
+      var sl=el('div','slot');
+      if(placed[s]!==undefined){
+        var id=placed[s];
+        var c=el('button','chip',EXPR[id].p);c.type='button';
+        if(checked){c.style.background=(id===s)?'#d6efe2':'#f9dce1';c.style.borderColor=(id===s)?'var(--good)':'var(--bad)'}
+        (function(id){c.onclick=function(){placed=placed.filter(function(x){return x!==id});pool.push(id);draw()}})(id);
+        sl.appendChild(c);
+      }
+      slots.appendChild(sl);
+    }
+    box.appendChild(slots);
+    var pl=el('div','pool');
+    pool.forEach(function(id){
+      var c=el('button','chip',EXPR[id].p);c.type='button';
+      c.onclick=function(){pool=pool.filter(function(x){return x!==id});placed.push(id);draw()};
+      pl.appendChild(c);
+    });
+    box.appendChild(pl);
+    var r=el('div','row');r.style.marginTop='16px';
+    var ck=el('button','btn','Periksa urutan');ck.type='button';ck.disabled=placed.length<6;
+    ck.onclick=function(){
+      draw(true);
+      var right=placed.filter(function(id,k){return id===k}).length;
+      var f=el('div','fb '+(right===6?'good':'bad'),right===6?'Sempurna! Urutannya benar semua.':right+' dari 6 sudah di tempat yang benar. Warna merah menandai yang perlu dipindah. Urutan yang benar: '+EXPR.map(function(x){return x.p}).join(' → '));
+      f.style.marginTop='14px';box.appendChild(f);
+      var rr=el('button','btn ghost','Acak ulang');rr.type='button';rr.style.marginTop='12px';rr.onclick=reset;box.appendChild(rr);
+    };
+    r.appendChild(ck);box.appendChild(r);
+  }
+  reset();
+}
+
+buildLearn();built.learn=true;
+})();
+</script>
+
+</body></html>
